@@ -1,0 +1,34 @@
+# Local development: API + PostgreSQL.  Usage: docker compose up --build
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: feedcode
+      POSTGRES_PASSWORD: feedcode
+      POSTGRES_DB: feedcode
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U feedcode -d feedcode"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    image: feedcode:local
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: development
+      DATABASE_URL: postgresql+psycopg://feedcode:feedcode@db:5432/feedcode
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+    ports:
+      - "8000:8000"
+
+volumes:
+  pgdata:
