@@ -4,11 +4,13 @@ import time
 from fastapi import FastAPI, Request
 from fastapi.responses import RedirectResponse
 
+from app.agent.factory import build_review_agent
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.db.session import build_engine, build_session_factory
-from app.routers import auth, health, projects
+from app.routers import auth, health, projects, reviews
+from app.services.rate_limit import SlidingWindowRateLimiter
 
 API_PREFIX = "/api/v1"
 logger = logging.getLogger("app.request")
@@ -37,6 +39,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = build_engine(settings.database_url)
     app.state.session_factory = build_session_factory(app.state.engine)
+    app.state.review_agent = build_review_agent(settings)
+    app.state.rate_limiter = SlidingWindowRateLimiter(
+        settings.rate_limit_requests, settings.rate_limit_window_seconds
+    )
 
     register_exception_handlers(app)
 
@@ -62,6 +68,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router, prefix=API_PREFIX)
     app.include_router(auth.router, prefix=API_PREFIX)
     app.include_router(projects.router, prefix=API_PREFIX)
+    app.include_router(reviews.router, prefix=API_PREFIX)
     return app
 
 

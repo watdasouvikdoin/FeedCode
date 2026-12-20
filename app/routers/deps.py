@@ -6,7 +6,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.core.errors import AuthenticationError
+from app.core.errors import AuthenticationError, RateLimitError
 from app.core.security import decode_access_token
 from app.db.session import get_db
 from app.models import User
@@ -37,3 +37,17 @@ def get_current_user(
     if user is None:
         raise AuthenticationError("User no longer exists", headers=_AUTH_HEADERS)
     return user
+
+
+def get_review_agent(request: Request):
+    return request.app.state.review_agent
+
+
+def enforce_review_rate_limit(request: Request, user: User = Depends(get_current_user)) -> None:
+    retry_after = request.app.state.rate_limiter.hit(f"user:{user.id}")
+    if retry_after is not None:
+        raise RateLimitError(
+            f"Too many reviews; try again in {retry_after} seconds",
+            details={"retry_after_seconds": retry_after},
+            headers={"Retry-After": str(retry_after)},
+        )

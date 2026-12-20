@@ -50,6 +50,10 @@ class Review(TimestampMixin, Base):
         lazy="selectin",
     )
 
+    @property
+    def comment_count(self) -> int:
+        return len(self.comments)
+
 
 class ReviewComment(Base):
     __tablename__ = "review_comments"
