@@ -54,6 +54,11 @@ class Review(TimestampMixin, Base):
     def comment_count(self) -> int:
         return len(self.comments)
 
+    @property
+    def worst_severity(self) -> Severity | None:
+        """The most severe finding, so lists can show it without loading every comment."""
+        return min((c.severity for c in self.comments), key=lambda s: s.rank, default=None)
+
 
 class ReviewComment(Base):
     __tablename__ = "review_comments"

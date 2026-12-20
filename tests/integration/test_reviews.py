@@ -246,3 +246,11 @@ def test_github_pr_review_rejects_non_github_url(client, app, auth_headers):
     )
     assert response.status_code == 422
     assert app.state.github_client.requested == []
+
+
+def test_list_reports_worst_severity(client, auth_headers):
+    review(client, auth_headers, code=VULNERABLE, filename="users.py")
+    review(client, auth_headers, code=CLEAN, filename="add.py")
+    items = client.get(API, headers=auth_headers).json()["items"]
+    worst = {item["filename"]: item["worst_severity"] for item in items}
+    assert worst == {"users.py": "critical", "add.py": None}

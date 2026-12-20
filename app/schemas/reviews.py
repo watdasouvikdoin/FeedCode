@@ -62,6 +62,7 @@ class ReviewSummaryOut(BaseModel):
     latency_ms: int | None
     created_at: datetime
     comment_count: int
+    worst_severity: Severity | None
 
 
 class ReviewOut(ReviewSummaryOut):

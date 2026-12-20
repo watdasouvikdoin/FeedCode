@@ -49,6 +49,13 @@ class Settings(BaseSettings):
     github_token: SecretStr | None = None
     github_api_url: str = "https://api.github.com"
 
+    # Browser origins allowed to call the API (comma-separated), e.g. the web frontend
+    cors_origins: str = "http://localhost:5173"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip().rstrip("/") for o in self.cors_origins.split(",") if o.strip()]
+
     @field_validator("google_api_key", "github_token", mode="before")
     @classmethod
     def empty_secret_is_none(cls, value: object) -> object:
