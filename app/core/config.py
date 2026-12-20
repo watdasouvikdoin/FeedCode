@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     # LLM
     llm_provider: Literal["fake", "gemini"] = "fake"
     google_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     llm_timeout_seconds: float = 60.0
 
     # Guardrails

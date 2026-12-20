@@ -89,7 +89,7 @@ Total: 2 SQL commits around one or more LLM calls. With Gemini, the LLM call dom
 | **404 for other users' data** | Doesn't reveal that an id exists | 403 (leaks existence) |
 | **LangGraph** | Explicit, inspectable state machine with a conditional retry loop | Plain function (fine too, but less clear), LangChain agents (less control) |
 | **`ReviewLLM` protocol + fake** | Deterministic tests, CI without keys, provider-agnostic | Mocking the SDK everywhere |
-| **Gemini 2.5 Flash, temperature 0, JSON mode** | Free tier, fast, good at code; JSON mode reduces parse errors | Larger models (slower), OpenAI/Claude (paid) |
+| **Gemini 3.5 Flash-Lite, JSON mode** | Free tier; on the day of deployment it was the Flash model that answered reliably (full Flash models returned 503 "high demand" or timed out); JSON mode reduces parse errors | Gemini 3.8 Flash (stronger, but slower and overloaded at the time; measured in the eval), OpenAI/Claude (paid) |
 | **Synchronous review** | Simple client and server; a review is a few seconds | Job queue + polling/webhooks (better at scale) |
 | **Failed reviews saved and returned** | Client always gets an id and a reason | Return 502/503 and store nothing |
 | **In-memory sliding-window rate limit** | Zero infrastructure, accurate per window | Redis (shared, survives restarts), fixed window (bursty at edges) |

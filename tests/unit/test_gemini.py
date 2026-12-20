@@ -58,6 +58,20 @@ def test_provider_errors_become_llm_unavailable(monkeypatch):
         llm.generate("s", "u")
 
 
+def test_error_description_is_short_and_redacted(monkeypatch):
+    error = RuntimeError(
+        "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently "
+        "experiencing high demand.', 'status': 'UNAVAILABLE'}} key=" + "AIza" + "x" * 35
+    )
+    llm, _ = make(monkeypatch, error=error)
+    with pytest.raises(LLMUnavailableError) as info:
+        llm.generate("s", "u")
+    assert "AIza" not in str(info.value)
+    assert str(info.value) == (
+        "RuntimeError: 503 UNAVAILABLE: This model is currently experiencing high demand."
+    )
+
+
 def test_factory_picks_provider(monkeypatch):
     monkeypatch.setattr(gemini, "ChatGoogleGenerativeAI", lambda **kw: StubChat(**kw))
     assert isinstance(build_llm(make_settings()), FakeReviewLLM)

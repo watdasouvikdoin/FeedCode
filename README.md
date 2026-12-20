@@ -40,7 +40,7 @@ flowchart LR
     end
     Repo --> DB[(PostgreSQL)]
     Agent --> LLM{{"ReviewLLM protocol"}}
-    LLM --> Gemini[Gemini 2.5 Flash]
+    LLM --> Gemini[Gemini 3.5 Flash-Lite]
     LLM -.tests / offline.-> Fake[FakeReviewLLM]
 ```
 
@@ -102,7 +102,7 @@ docs/              INTERVIEW_NOTES.md
 | API | Python 3.12, FastAPI, Pydantic v2, pydantic-settings |
 | Database | SQLAlchemy 2.0 (typed ORM), Alembic, PostgreSQL (SQLite for quick local runs and tests) |
 | Auth | PyJWT (HS256), bcrypt |
-| AI | LangGraph, `langchain-google-genai`, Gemini 2.5 Flash |
+| AI | LangGraph, `langchain-google-genai`, Gemini 3.5 Flash-Lite (configurable) |
 | Quality | pytest, pytest-cov, httpx TestClient, ruff (lint + format), pre-commit |
 | Delivery | Docker (multi-stage, non-root), docker-compose, GitHub Actions, Render + Neon |
 | Dependencies | `uv` with a committed `uv.lock` (every version pinned) |
@@ -151,7 +151,7 @@ All configuration comes from environment variables (or `.env` locally); `.env` i
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `60` | |
 | `LLM_PROVIDER` | `fake` | `fake` or `gemini` |
 | `GOOGLE_API_KEY` | none | required when `LLM_PROVIDER=gemini` |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | any Gemini model name your key can use |
 | `MAX_INPUT_LINES` / `MAX_INPUT_BYTES` | `500` / `40000` | larger input gets 413 |
 | `RATE_LIMIT_REQUESTS` / `RATE_LIMIT_WINDOW_SECONDS` | `10` / `60` | per user, on `POST /reviews` |
 | `GITHUB_TOKEN` | none | optional; only raises GitHub API rate limits |

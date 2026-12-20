@@ -23,7 +23,7 @@ services:
       - key: GOOGLE_API_KEY # set in the dashboard
         sync: false
       - key: GEMINI_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash-lite
       - key: RATE_LIMIT_REQUESTS
         value: "5"
       - key: RATE_LIMIT_WINDOW_SECONDS
