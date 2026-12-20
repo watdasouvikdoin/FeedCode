@@ -8,7 +8,7 @@ from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.db.session import build_engine, build_session_factory
-from app.routers import health
+from app.routers import auth, health
 
 API_PREFIX = "/api/v1"
 logger = logging.getLogger("app.request")
@@ -60,6 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return RedirectResponse(url="/docs")
 
     app.include_router(health.router, prefix=API_PREFIX)
+    app.include_router(auth.router, prefix=API_PREFIX)
     return app
 
 
