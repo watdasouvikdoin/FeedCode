@@ -252,11 +252,15 @@ logged and return a generic 500 without internals.
 Same message for unknown email and wrong password, and for an unknown email it still runs a
 bcrypt check against a dummy hash, so both paths take about the same time.
 
-**28. How would you add the GitHub pull request review?**
-Parse `owner/repo/number` from the URL, call
-`GET /repos/{owner}/{repo}/pulls/{n}` with `Accept: application/vnd.github.diff` (with optional
-token for rate limits), enforce the same size limits, and feed the diff through the existing
-`source_type=github_pr` path. The diff parser and agent already handle multi-file diffs.
+**28. How does the GitHub pull request review work, and is it safe?**
+`POST /reviews/github-pr` takes a PR URL. A strict regex accepts only
+`https://github.com/<owner>/<repo>/pull/<n>`, and only those three parsed parts are used to call
+`GET https://api.github.com/repos/{owner}/{repo}/pulls/{n}` with
+`Accept: application/vnd.github.diff`. Because the host is fixed and the path is rebuilt from
+validated parts, a user can't make the server fetch arbitrary URLs (SSRF). The diff then goes
+through the same size guardrails, diff parser and agent as `diff` input, stored with
+`source_type=github_pr`. GitHub errors map to clear statuses (404 not found/private,
+502 rate-limited/unreachable). An optional token only raises the GitHub rate limit.
 
 **29. What would you improve next?**
 Job queue, Redis rate limiting and caching, refresh tokens, a GitHub App that comments on PRs,
@@ -272,7 +276,7 @@ conditional retry edge), keeps state in one typed dict, and is easy to extend: f
 
 ## 5. Numbers to quote (keep them real)
 
-- 113 automated tests; 98.6% line coverage of `app/` (CI runs them on Postgres).
+- 132 automated tests; 98.7% line coverage of `app/` (CI runs them on Postgres).
 - Eval: 24 snippets, 21 seeded issues, 4 clean.
   - Gemini 3.5 Flash-Lite: 20/21 recall (95%); the one miss was a failed request (Google 503).
     2 of 4 clean snippets got a minor-or-worse finding. Average latency 3.4 s, p95 6.3 s.

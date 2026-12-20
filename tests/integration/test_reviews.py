@@ -210,3 +210,39 @@ def test_review_response_is_valid_json_schema(client, auth_headers):
     assert schema["info"]["title"] == "FeedCode API"
     assert "/api/v1/reviews" in schema["paths"]
     json.dumps(schema)
+
+
+class StubGitHub:
+    def __init__(self, diff: str):
+        self.diff = diff
+        self.requested = []
+
+    def fetch_diff(self, pr):
+        self.requested.append(pr)
+        return self.diff
+
+
+def test_github_pr_review(client, app, auth_headers):
+    diff = "--- a/app.py\n+++ b/app.py\n@@ -1,1 +1,2 @@\n import os\n+os.system(cmd)\n"
+    app.state.github_client = StubGitHub(diff)
+    response = client.post(
+        f"{API}/github-pr",
+        json={"pr_url": "https://github.com/octocat/Hello-World/pull/12"},
+        headers=auth_headers,
+    )
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert body["source_type"] == "github_pr"
+    assert body["source_url"] == "https://github.com/octocat/Hello-World/pull/12"
+    assert body["filename"] == "octocat/Hello-World#12"
+    assert [(c["file_path"], c["line_start"]) for c in body["comments"]] == [("app.py", 2)]
+    assert app.state.github_client.requested[0].number == 12
+
+
+def test_github_pr_review_rejects_non_github_url(client, app, auth_headers):
+    app.state.github_client = StubGitHub("")
+    response = client.post(
+        f"{API}/github-pr", json={"pr_url": "https://example.com/x/y/pull/1"}, headers=auth_headers
+    )
+    assert response.status_code == 422
+    assert app.state.github_client.requested == []

@@ -88,6 +88,8 @@ docs/              INTERVIEW_NOTES.md
 - **Structured comments**: `file_path`, `line_start`, `line_end`, `severity`
   (`critical | major | minor | info`), `category`
   (`bug | security | performance | style | testing | maintainability`), `message`, `suggestion`.
+- **GitHub PR reviews**: send a public PR URL; the diff is fetched from the GitHub API
+  (URL strictly parsed, so the server can't be pointed at other hosts).
 - **History** with pagination and filters (project, severity, category).
 - **Stats**: counts by severity and category plus the top categories.
 - **Guardrails**: size limits (413), empty / binary / non-code rejection (422), prompt-injection
@@ -170,6 +172,7 @@ Base path: `/api/v1`. Full interactive docs at `/docs`.
 | POST / GET | `/projects` | create / list projects |
 | GET / DELETE | `/projects/{id}` | get / delete a project (its reviews are kept, unassigned) |
 | POST | `/reviews` | review `code` or `diff` (exactly one) |
+| POST | `/reviews/github-pr` | review a public GitHub pull request: `{"pr_url": "https://github.com/o/r/pull/1"}` |
 | GET | `/reviews` | history: `?project_id=&severity=&category=&limit=&offset=` |
 | GET / DELETE | `/reviews/{id}` | one review with comments / delete it |
 | GET | `/stats` | counts by severity and category, top categories |
@@ -186,6 +189,10 @@ TOKEN=$(curl -s -X POST $BASE/auth/login -H 'Content-Type: application/json' \
 # Review a snippet
 curl -s -X POST $BASE/reviews -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"filename":"users.py","code":"def find(db, name):\n    return db.execute(f\"SELECT * FROM users WHERE name = '\''{name}'\''\")\n"}'
+
+# Review a public GitHub pull request
+curl -s -X POST $BASE/reviews/github-pr -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"pr_url":"https://github.com/octocat/Hello-World/pull/1"}'
 
 # Review a diff
 git diff | python3 -c 'import sys,json;print(json.dumps({"diff":sys.stdin.read()}))' | \
@@ -230,7 +237,7 @@ Errors always look like this:
 
 ## Testing and CI
 
-- **113 tests** (unit + integration), **98.6% line coverage** of `app/`.
+- **132 tests** (unit + integration), **98.7% line coverage** of `app/`.
 - Unit tests: security helpers, settings, diff parser, input/output guardrails, the agent's
   retry/validate/aggregate logic, Gemini client (stubbed), rate limiter, eval scorer.
 - Integration tests hit every endpoint through FastAPI's TestClient, including auth failures
@@ -334,8 +341,8 @@ validated like any other output, so an injected answer can't produce invalid dat
 
 - **Async job queue**: move reviews to a worker (Celery/RQ/Arq + Redis) and return `202` with a
   status URL, so long reviews don't hold HTTP connections and Gemini rate limits are smoothed.
-- **GitHub integration**: review public PRs by URL, then a GitHub App with webhooks that posts
-  review comments on the PR.
+- **GitHub App**: public PRs can already be reviewed by URL; next is a GitHub App with webhooks
+  that reviews every new PR and posts the comments on it.
 - **Multi-file context**: each chunk is reviewed on its own; cross-file issues need
   repository context (retrieval over the repo, or larger-context prompts).
 - **Shared rate limiting** (Redis) and token revocation (short-lived access + refresh tokens).

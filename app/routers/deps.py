@@ -39,6 +39,10 @@ def get_current_user(
     return user
 
 
+def get_github_client(request: Request):
+    return request.app.state.github_client
+
+
 def get_review_agent(request: Request):
     return request.app.state.review_agent
 

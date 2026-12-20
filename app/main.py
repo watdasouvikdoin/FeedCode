@@ -10,6 +10,7 @@ from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.db.session import build_engine, build_session_factory
 from app.routers import auth, health, projects, reviews, stats
+from app.services.github import GitHubClient
 from app.services.rate_limit import SlidingWindowRateLimiter
 
 API_PREFIX = "/api/v1"
@@ -40,6 +41,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = build_engine(settings.database_url)
     app.state.session_factory = build_session_factory(app.state.engine)
     app.state.review_agent = build_review_agent(settings)
+    app.state.github_client = GitHubClient(
+        api_url=settings.github_api_url,
+        token=settings.github_token.get_secret_value() if settings.github_token else None,
+    )
     app.state.rate_limiter = SlidingWindowRateLimiter(
         settings.rate_limit_requests, settings.rate_limit_window_seconds
     )

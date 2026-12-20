@@ -9,11 +9,19 @@ from app.repositories.reviews import ReviewFilters
 from app.routers.deps import (
     enforce_review_rate_limit,
     get_current_user,
+    get_github_client,
     get_review_agent,
     get_settings_dep,
 )
 from app.schemas.common import ERROR_RESPONSES, ErrorOut
-from app.schemas.reviews import ReviewCreate, ReviewOut, ReviewPage, ReviewSummaryOut
+from app.schemas.reviews import (
+    GitHubPRReviewCreate,
+    ReviewCreate,
+    ReviewOut,
+    ReviewPage,
+    ReviewSummaryOut,
+)
+from app.services.github import GitHubClient, parse_pr_url
 from app.services.reviews import ReviewService
 
 router = APIRouter(prefix="/reviews", tags=["reviews"], responses=ERROR_RESPONSES)
@@ -59,6 +67,33 @@ def create_review(
         language=body.language.lower() if body.language else None,
         filename=body.filename,
         project_id=body.project_id,
+    )
+
+
+@router.post(
+    "/github-pr",
+    response_model=ReviewOut,
+    status_code=status.HTTP_201_CREATED,
+    responses={**CREATE_RESPONSES, 502: {"model": ErrorOut, "description": "GitHub error"}},
+    dependencies=[Depends(enforce_review_rate_limit)],
+    summary="Review a public GitHub pull request by URL",
+    description="Fetches the PR's unified diff from the GitHub API and reviews it like `diff`.",
+)
+def create_github_pr_review(
+    body: GitHubPRReviewCreate,
+    user: User = Depends(get_current_user),
+    service: ReviewService = Depends(get_review_service),
+    github: GitHubClient = Depends(get_github_client),
+) -> Review:
+    pr = parse_pr_url(body.pr_url)
+    diff = github.fetch_diff(pr)
+    return service.create(
+        user,
+        diff,
+        source_type=SourceType.GITHUB_PR,
+        filename=f"{pr.owner}/{pr.repo}#{pr.number}",
+        project_id=body.project_id,
+        source_url=pr.url,
     )
 
 
