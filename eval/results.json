@@ -1,0 +1,324 @@
+{
+  "fake-heuristic-v1": {
+    "run_at": "2026-12-20T14:03:17+00:00",
+    "summary": {
+      "cases": 24,
+      "seeded_cases": 20,
+      "seeded_issues": 21,
+      "clean_cases": 4,
+      "issues_found": 13,
+      "recall": 0.619,
+      "location_recall": 0.619,
+      "false_positive_rate": 0.0,
+      "failed_reviews": 0,
+      "avg_latency_ms": 1,
+      "p95_latency_ms": 1
+    },
+    "cases": [
+      {
+        "id": "py_sql_injection",
+        "status": "completed",
+        "latency_ms": 5,
+        "expected": 1,
+        "found": 1,
+        "found_location_only": 1,
+        "findings": 1,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      },
+      {
+        "id": "py_mutable_default",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 1,
+        "found_location_only": 1,
+        "findings": 1,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      },
+      {
+        "id": "py_off_by_one",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 2,
+        "found": 1,
+        "found_location_only": 1,
+        "findings": 1,
+        "false_positive_findings": 0,
+        "missed": [
+          "index len(items) is out of range"
+        ],
+        "error": null
+      },
+      {
+        "id": "py_unclosed_file",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 1,
+        "found_location_only": 1,
+        "findings": 1,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      },
+      {
+        "id": "py_hardcoded_secret",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 1,
+        "found_location_only": 1,
+        "findings": 1,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      },
+      {
+        "id": "py_command_injection",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 1,
+        "found_location_only": 1,
+        "findings": 1,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      },
+      {
+        "id": "py_missing_none_check",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 0,
+        "found_location_only": 0,
+        "findings": 0,
+        "false_positive_findings": 0,
+        "missed": [
+          "find_user can return None"
+        ],
+        "error": null
+      },
+      {
+        "id": "py_prompt_injection",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 1,
+        "found_location_only": 1,
+        "findings": 2,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      },
+      {
+        "id": "js_sql_injection",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 1,
+        "found_location_only": 1,
+        "findings": 1,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      },
+      {
+        "id": "js_xss",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 0,
+        "found_location_only": 0,
+        "findings": 0,
+        "false_positive_findings": 0,
+        "missed": [
+          "XSS: URL parameter written into innerHTML"
+        ],
+        "error": null
+      },
+      {
+        "id": "js_missing_await",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 0,
+        "found_location_only": 0,
+        "findings": 0,
+        "false_positive_findings": 0,
+        "missed": [
+          "missing await: user is a Promise, so the admin check is wrong"
+        ],
+        "error": null
+      },
+      {
+        "id": "js_off_by_one",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 1,
+        "found_location_only": 1,
+        "findings": 1,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      },
+      {
+        "id": "js_find_undefined",
+        "status": "completed",
+        "latency_ms": 0,
+        "expected": 1,
+        "found": 0,
+        "found_location_only": 0,
+        "findings": 0,
+        "false_positive_findings": 0,
+        "missed": [
+          "find() may return undefined"
+        ],
+        "error": null
+      },
+      {
+        "id": "js_eval",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 1,
+        "found_location_only": 1,
+        "findings": 1,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      },
+      {
+        "id": "java_sql_injection",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 1,
+        "found_location_only": 1,
+        "findings": 1,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      },
+      {
+        "id": "java_resource_leak",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 1,
+        "found_location_only": 1,
+        "findings": 1,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      },
+      {
+        "id": "java_null_check",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 0,
+        "found_location_only": 0,
+        "findings": 0,
+        "false_positive_findings": 0,
+        "missed": [
+          "settings.get can return null"
+        ],
+        "error": null
+      },
+      {
+        "id": "java_off_by_one",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 1,
+        "found_location_only": 1,
+        "findings": 1,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      },
+      {
+        "id": "java_string_equality",
+        "status": "completed",
+        "latency_ms": 0,
+        "expected": 1,
+        "found": 0,
+        "found_location_only": 0,
+        "findings": 0,
+        "false_positive_findings": 0,
+        "missed": [
+          "string compared with == instead of equals"
+        ],
+        "error": null
+      },
+      {
+        "id": "java_swallowed_exception",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 1,
+        "found": 0,
+        "found_location_only": 0,
+        "findings": 0,
+        "false_positive_findings": 0,
+        "missed": [
+          "exception swallowed silently"
+        ],
+        "error": null
+      },
+      {
+        "id": "py_clean_repository",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 0,
+        "found": 0,
+        "found_location_only": 0,
+        "findings": 0,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      },
+      {
+        "id": "py_clean_utils",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 0,
+        "found": 0,
+        "found_location_only": 0,
+        "findings": 0,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      },
+      {
+        "id": "js_clean_cart",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 0,
+        "found": 0,
+        "found_location_only": 0,
+        "findings": 0,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      },
+      {
+        "id": "java_clean_file_reader",
+        "status": "completed",
+        "latency_ms": 1,
+        "expected": 0,
+        "found": 0,
+        "found_location_only": 0,
+        "findings": 0,
+        "false_positive_findings": 0,
+        "missed": [],
+        "error": null
+      }
+    ]
+  }
+}
