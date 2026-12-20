@@ -13,3 +13,6 @@ htmlcov
 tests
 eval
 docs
+
+# Frontend is deployed separately
+web/

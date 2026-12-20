@@ -1,0 +1,113 @@
+@import "tailwindcss";
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/*
+ * FeedCode design tokens. Brutalist minimalism, light theme.
+ * Only black, white, grays and the four severity colors appear in the UI.
+ * Radius is 0 and there are no shadows or gradients anywhere.
+ */
+@theme {
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --color-*: initial;
+  --color-ink: #0a0a0a;
+  --color-paper: #ffffff;
+  --color-wash: #f5f5f4; /* quiet surface: code background, table header */
+  --color-rule: #d6d6d3; /* light hairline */
+  --color-line: #0a0a0a; /* strong hairline */
+  --color-sub: #4a4a4a; /* secondary text, 9.0:1 on white */
+  --color-mute: #6b6b6b; /* captions, 5.3:1 on white */
+  --color-white: #ffffff;
+  --color-black: #0a0a0a;
+  --color-transparent: transparent;
+
+  /* Reserved for Critical severity only. Never buttons, links or focus. */
+  --color-accent: #ff3b1f;
+
+  --color-sev-critical: #ff3b1f;
+  --color-sev-major: #f59e0b;
+  --color-sev-minor: #2563eb;
+  --color-sev-info: #6b6b6b;
+  --color-sev-critical-tint: #ff3b1f1f;
+  --color-sev-major-tint: #f59e0b1f;
+  --color-sev-minor-tint: #2563eb1f;
+  --color-sev-info-tint: #6b6b6b1f;
+
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --text-display: clamp(3rem, 8.5vw, 8.75rem);
+  --text-display--line-height: 0.9;
+  --text-display--letter-spacing: -0.045em;
+  --text-headline: clamp(2rem, 4.5vw, 4rem);
+  --text-headline--line-height: 0.95;
+  --text-headline--letter-spacing: -0.035em;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1;
+  --text-label--letter-spacing: 0.08em;
+
+  /* Motion: linear, 100ms for every hover and state change. */
+  --default-transition-duration: 100ms;
+  --default-transition-timing-function: linear;
+  --ease-linear: linear;
+  --animate-scan: scan 2.4s linear infinite;
+}
+
+@keyframes scan {
+  from { transform: translateY(0); }
+  to { transform: translateY(var(--scan-distance, 100%)); }
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-paper);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: var(--color-ink); color: var(--color-paper); }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  /* On black surfaces the ring has to flip to stay visible. */
+  .on-ink :focus-visible { outline-color: var(--color-paper); }
+  button, a, input, select, textarea { transition-timing-function: linear; }
+  input, select, textarea { border-radius: 0; }
+  code, pre, kbd, samp { font-family: var(--font-mono); }
+}
+
+@layer components {
+  .label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .card-in {
+    animation: card-in 240ms linear both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
