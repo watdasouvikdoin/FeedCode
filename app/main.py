@@ -71,6 +71,3 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(reviews.router, prefix=API_PREFIX)
     app.include_router(stats.router, prefix=API_PREFIX)
     return app
-
-
-app = create_app()

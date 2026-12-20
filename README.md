@@ -129,7 +129,7 @@ it uses the offline fake reviewer; to use Gemini, create `.env` with `LLM_PROVID
 uv sync                      # installs the exact versions from uv.lock
 cp .env.example .env         # then edit as needed
 uv run alembic upgrade head
-uv run uvicorn app.main:app --reload
+uv run uvicorn app.main:create_app --factory --reload
 ```
 
 Run the checks the same way CI does:
