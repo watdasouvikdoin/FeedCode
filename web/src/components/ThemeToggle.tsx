@@ -41,8 +41,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       title={`Switch to ${next} theme`}
       className={cx("label inline-flex items-center gap-1.5 underline-offset-4 hover:underline", className)}
     >
-      <Bulb lit={theme === "light"} />
       {theme === "dark" ? "Light" : "Dark"}
+      <Bulb lit={theme === "light"} />
     </button>
   );
 }
