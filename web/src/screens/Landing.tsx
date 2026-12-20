@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { CodeView } from "../components/CodeView";
 import { CommentCard } from "../components/Review";
 import { DOCS_URL, REPO_URL, SiteFooter, Wordmark } from "../components/Shell";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { ButtonLink, Label, SectionHead } from "../components/ui";
 import { FIXTURE_COMMENTS, FIXTURE_REVIEW } from "../lib/fixtures";
 
@@ -30,6 +31,7 @@ export function LandingView({ signedIn = false }: { signedIn?: boolean }) {
           <nav aria-label="Site" className="ml-auto flex items-center gap-5 sm:gap-7">
             <a href={DOCS_URL} className="hidden sm:inline label underline-offset-4 hover:underline">API docs</a>
             <a href={REPO_URL} className="hidden sm:inline label underline-offset-4 hover:underline">GitHub</a>
+            <ThemeToggle />
             {signedIn ? (
               <ButtonLink to="/app/review" className="h-9 px-4">Open app</ButtonLink>
             ) : (

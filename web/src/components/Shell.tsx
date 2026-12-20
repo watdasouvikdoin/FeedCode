@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router";
+import { ThemeToggle } from "./ThemeToggle";
 import { cx } from "./ui";
 
 export const REPO_URL = "https://github.com/watdasouvikdoin/feedcode";
@@ -44,6 +45,7 @@ export function AppHeader({ email, onSignOut }: { email?: string | null; onSignO
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-5">
+          <ThemeToggle />
           {email && <span className="hidden lg:inline label text-mute normal-case tracking-normal font-mono text-xs">{email}</span>}
           {onSignOut && (
             <button type="button" onClick={onSignOut} className="label underline underline-offset-4 decoration-1 hover:decoration-2">

@@ -159,10 +159,10 @@ export function Tabs<T extends string>({ label, value, options, onChange }: { la
 
 export const SEV_LABEL: Record<Severity, string> = { critical: "Critical", major: "Major", minor: "Minor", info: "Info" };
 
-/** Fills chosen for AA contrast: ink text on red/amber, white text on blue/gray. */
+/** Fills chosen for AA contrast: black text on red/amber, white text on blue/gray. */
 export const SEV_FILL: Record<Severity, string> = {
-  critical: "bg-sev-critical text-ink",
-  major: "bg-sev-major text-ink",
+  critical: "bg-sev-critical text-black",
+  major: "bg-sev-major text-black",
   minor: "bg-sev-minor text-white",
   info: "bg-sev-info text-white",
 };

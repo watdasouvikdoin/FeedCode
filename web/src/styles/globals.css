@@ -6,7 +6,7 @@
 @import "@fontsource/ibm-plex-mono/500.css";
 
 /*
- * FeedCode design tokens. Brutalist minimalism, light theme.
+ * FeedCode design tokens. Brutalist minimalism, light and dark themes.
  * Only black, white, grays and the four severity colors appear in the UI.
  * Radius is 0 and there are no shadows or gradients anywhere.
  */
@@ -56,6 +56,19 @@
   --default-transition-timing-function: linear;
   --ease-linear: linear;
   --animate-scan: scan 2.4s linear infinite;
+}
+
+/* Dark theme: same tokens, inverted. Set by data-theme on <html>. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #ededeb;
+  --color-paper: #0b0b0b;
+  --color-wash: #171716;
+  --color-rule: #333331;
+  --color-line: #ededeb;
+  --color-sub: #b8b8b4; /* 10:1 on paper */
+  --color-mute: #8f8f8b; /* 6.1:1 on paper */
+  --color-sev-info: #8f8f8b;
 }
 
 @keyframes scan {
