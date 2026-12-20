@@ -50,7 +50,7 @@ export function LandingView({ signedIn = false }: { signedIn?: boolean }) {
             <span className="hidden sm:inline">AI code review service</span>
           </div>
           <h1 className="text-display font-medium">
-            Code review in<span className="text-mute"> seconds.</span>
+            Code review in<span className="text-mute italic"> seconds.</span>
           </h1>
           <div className="mt-10 sm:mt-14 grid md:grid-cols-[1fr_auto] gap-8 items-end">
             <p className="text-lg sm:text-xl text-sub leading-relaxed max-w-2xl">
