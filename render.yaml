@@ -30,3 +30,5 @@ services:
         value: "60"
       - key: GITHUB_TOKEN # optional, only raises the GitHub API rate limit
         sync: false
+      - key: CORS_ORIGINS # the web frontend's origin, e.g. https://feedcode.vercel.app
+        sync: false
