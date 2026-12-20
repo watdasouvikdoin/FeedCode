@@ -76,7 +76,7 @@ app/
 alembic/           migrations
 eval/              dataset of seeded bugs + run_eval.py
 tests/             unit/ and integration/ (pytest)
-docs/              INTERVIEW_NOTES.md
+web/               React + TypeScript frontend (Vite, Tailwind v4)
 ```
 
 ## Features
