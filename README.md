@@ -95,6 +95,8 @@ docs/              INTERVIEW_NOTES.md
 - **Guardrails**: size limits (413), empty / binary / non-code rejection (422), prompt-injection
   handling, output validation with one retry, per-user rate limit (429 + `Retry-After`).
 - **Consistent errors**: every error is `{"error": {"code", "message", "details"}}`.
+- **Web app** (`web/`): React + TypeScript + Tailwind v4 frontend for every endpoint (sign in,
+  new review with code / diff / PR tabs, result view, history, stats, projects). See [Web frontend](#web-frontend).
 - **Offline mode**: `LLM_PROVIDER=fake` runs a deterministic rule-based reviewer, so the whole
   service works without an API key (and CI never calls a real model).
 
@@ -141,6 +143,32 @@ Run the checks the same way CI does:
 uv run ruff check . && uv run ruff format --check . && uv run pytest --cov
 ```
 
+## Web frontend
+
+`web/` is a single-page app built with **Vite, React 19, TypeScript, Tailwind CSS v4 and React Router**.
+It talks to the API with plain `fetch` and keeps the JWT in `localStorage`.
+
+- **Design:** brutalist and editorial: black, white and grays, 1px rules, 0px radius, no shadows
+  or gradients, Space Grotesk for text and IBM Plex Mono for code, labels and numbers. Color
+  appears only as the four severity colors; red is reserved for Critical.
+- **Screens:** landing, sign in / sign up, new review (form, loading, result, errors), history,
+  stats and projects. `/states` renders every state of every screen from fixture data.
+- **Accessibility:** WCAG AA contrast and markup are checked with axe-core on every state at
+  1440px and 390px; focus is a visible 2px ring; everything works by keyboard; motion is
+  linear and turns off under `prefers-reduced-motion`.
+
+```bash
+cd web && npm install
+npm run dev            # http://localhost:5173, proxies /api to the API on :8000
+npm run build && npm run preview   # production build on :4173
+node scripts/shots.mjs latest      # screenshots of every state at 1440px and 390px
+node scripts/check.mjs             # axe-core, keyboard focus and motion checks
+node scripts/e2e.mjs               # end-to-end flow against a running API
+```
+
+In production, set `VITE_API_URL` to the API's origin at build time, and add the frontend's
+origin to the API's `CORS_ORIGINS`.
+
 ## Configuration
 
 All configuration comes from environment variables (or `.env` locally); `.env` is git-ignored and
@@ -158,6 +186,7 @@ All configuration comes from environment variables (or `.env` locally); `.env` i
 | `MAX_INPUT_LINES` / `MAX_INPUT_BYTES` | `500` / `40000` | larger input gets 413 |
 | `RATE_LIMIT_REQUESTS` / `RATE_LIMIT_WINDOW_SECONDS` | `10` / `60` | per user, on `POST /reviews` |
 | `GITHUB_TOKEN` | none | optional; only raises GitHub API rate limits |
+| `CORS_ORIGINS` | `http://localhost:5173` | comma-separated browser origins allowed to call the API (the web frontend) |
 
 ## API usage
 
@@ -214,6 +243,7 @@ Example response from `POST /reviews` (offline fake reviewer, trimmed):
   "model_name": "fake-heuristic-v1",
   "latency_ms": 5,
   "comment_count": 1,
+  "worst_severity": "critical",
   "comments": [
     {
       "file_path": "users.py",
@@ -237,7 +267,7 @@ Errors always look like this:
 
 ## Testing and CI
 
-- **132 tests** (unit + integration), **98.7% line coverage** of `app/`.
+- **136 tests** (unit + integration), **98.7% line coverage** of `app/`.
 - Unit tests: security helpers, settings, diff parser, input/output guardrails, the agent's
   retry/validate/aggregate logic, Gemini client (stubbed), rate limiter, eval scorer.
 - Integration tests hit every endpoint through FastAPI's TestClient, including auth failures

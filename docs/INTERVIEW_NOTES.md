@@ -276,7 +276,7 @@ conditional retry edge), keeps state in one typed dict, and is easy to extend: f
 
 ## 5. Numbers to quote (keep them real)
 
-- 132 automated tests; 98.7% line coverage of `app/` (CI runs them on Postgres).
+- 136 automated tests; 98.7% line coverage of `app/` (CI runs them on Postgres).
 - Eval: 24 snippets, 21 seeded issues, 4 clean.
   - Gemini 3.5 Flash-Lite: 20/21 recall (95%); the one miss was a failed request (Google 503).
     2 of 4 clean snippets got a minor-or-worse finding. Average latency 3.4 s, p95 6.3 s.
