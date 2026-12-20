@@ -223,7 +223,10 @@ real model is measured separately by the eval script, never in CI.
 A dataset of 20 snippets with 21 seeded bugs and 4 clean snippets. A finding counts only if it
 points within ±1 line and uses an accepted category. I report recall, location recall,
 false-positive rate on clean code and latency, from real runs written to `eval/results.json`.
-Limitations: small dataset, I wrote the labels, and precision on buggy files isn't measured.
+Gemini 3.5 Flash-Lite found 20/21 (the miss was a provider 503), but flagged something on 2 of
+4 clean snippets, so false positives are the thing to improve (e.g. a stricter prompt or a
+second "verify" pass). Limitations: small dataset, I wrote the labels, and precision on buggy
+files isn't measured.
 
 **23. Why is the rate limiter in memory, and what breaks?**
 It's simple and correct for one process. It breaks with multiple replicas (each has its own
@@ -269,7 +272,11 @@ conditional retry edge), keeps state in one typed dict, and is easy to extend: f
 
 ## 5. Numbers to quote (keep them real)
 
-- 112 automated tests; 98.7% line coverage of `app/` (CI runs them on Postgres).
-- Eval: 24 snippets, 21 seeded issues, 4 clean. Rule-based baseline: 13/21 recall, 0/4 false
-  positives. Gemini numbers: see `eval/results.md` (only quote them after a real run).
+- 113 automated tests; 98.6% line coverage of `app/` (CI runs them on Postgres).
+- Eval: 24 snippets, 21 seeded issues, 4 clean.
+  - Gemini 3.5 Flash-Lite: 20/21 recall (95%); the one miss was a failed request (Google 503).
+    2 of 4 clean snippets got a minor-or-worse finding. Average latency 3.4 s, p95 6.3 s.
+  - Rule-based baseline: 13/21 recall, 0/4 false positives.
+  - Gemini 3.8 Flash: not measurable on the free tier (21/24 requests failed: quota/overload).
+- Live: https://feedcode-ohue.onrender.com/docs (Render free tier + Neon Postgres).
 - Limits: 500 lines / 40 KB per review, chunks of 200 lines, 1 retry, rate limit per user.

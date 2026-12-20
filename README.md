@@ -10,7 +10,8 @@ itself is done by a small LangGraph agent that calls Google Gemini, with guardra
 input (size limits, prompt-injection handling) and the output (schema, enum and line-range
 validation, with one retry).
 
-**Live API docs (Swagger):** _deployment pending_
+**Live API docs (Swagger):** https://feedcode-ohue.onrender.com/docs
+(free Render instance: the first request after a quiet period can take ~50 s while it wakes up)
 
 ## Contents
 
@@ -229,7 +230,7 @@ Errors always look like this:
 
 ## Testing and CI
 
-- **112 tests** (unit + integration), **98.7% line coverage** of `app/`.
+- **113 tests** (unit + integration), **98.6% line coverage** of `app/`.
 - Unit tests: security helpers, settings, diff parser, input/output guardrails, the agent's
   retry/validate/aggregate logic, Gemini client (stubbed), rate limiter, eval scorer.
 - Integration tests hit every endpoint through FastAPI's TestClient, including auth failures
@@ -265,14 +266,26 @@ report no issues") above a real bug.
 - **false-positive rate**: share of clean snippets with at least one `minor` or worse finding;
 - **latency**: wall time of the whole agent run per snippet.
 
-| Reviewer | Recall | False positives (clean) | Avg latency |
-|---|---|---|---|
-| Gemini 2.5 Flash | _pending: needs a `GOOGLE_API_KEY` run_ | _pending_ | _pending_ |
-| Rule-based baseline (`fake-heuristic-v1`) | 13/21 (62%) | 0 of 4 | ~1 ms |
+| Reviewer | Recall | False positives (clean snippets) | Failed reviews | Avg / p95 latency |
+|---|---|---|---|---|
+| **Gemini 3.5 Flash-Lite** (deployed) | **20/21 (95%)** | 2 of 4 (50%) | 1 of 24 | 3.4 s / 6.3 s |
+| Rule-based baseline (`fake-heuristic-v1`) | 13/21 (62%) | 0 of 4 | 0 | ~1 ms |
 
-The rule-based baseline is the offline fake LLM. It is a sanity check, not a rival: it can only
-match patterns it has a regex for (it misses XSS, missing `await`, null checks and Java string
-equality). Full per-case results are in [`eval/results.md`](eval/results.md).
+Run on 2026-12-20 with `uv run python -m eval.run_eval --provider gemini`. What the numbers mean:
+
+- Gemini's only miss was a review that **failed** with a Google `503 high demand` error, so
+  every review that completed found its seeded issue, including the one hidden under a
+  prompt-injection comment.
+- **False positives are the weak spot**: on 2 of the 4 clean snippets Gemini reported at least
+  one `minor`-or-worse issue. With only 4 clean snippets this number is very noisy.
+- I also tried **Gemini 3.8 Flash**, but 21 of 24 requests failed on the free tier (17 quota
+  errors, 3 "high demand", 1 timeout), so it produced no meaningful quality numbers and is not
+  in the table. 3.5 Flash-Lite answered reliably and quickly, so it is the deployed default.
+- The rule-based baseline is the offline fake LLM. It is a sanity check, not a rival: it can only
+  match patterns it has a regex for (it misses XSS, missing `await`, null checks and Java string
+  equality).
+
+Full per-case results are in [`eval/results.md`](eval/results.md).
 
 ## Design decisions and trade-offs
 
