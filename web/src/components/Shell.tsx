@@ -3,7 +3,7 @@ import { Link, NavLink } from "react-router";
 import { ThemeToggle } from "./ThemeToggle";
 import { cx } from "./ui";
 
-export const REPO_URL = "https://github.com/watdasouvikdoin/feedcode";
+export const REPO_URL = "https://github.com/watdasouvikdoin/FeedCode";
 export const DOCS_URL = "https://feedcode-ohue.onrender.com/docs";
 
 export function Wordmark({ className }: { className?: string }) {

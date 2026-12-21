@@ -29,7 +29,9 @@ def build_engine(database_url: str) -> Engine:
         pool_size=5,
         max_overflow=5,
         pool_recycle=300,
-        connect_args={"prepare_threshold": None},
+        # connect_timeout: if Neon is slow to wake or unreachable, fail in 10 s (health returns
+        # 503) instead of hanging the request until the platform gives up.
+        connect_args={"prepare_threshold": None, "connect_timeout": 10},
     )
 
 

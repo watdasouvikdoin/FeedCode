@@ -1,6 +1,6 @@
 # FeedCode: AI Code Review Service
 
-[![CI](https://github.com/watdasouvikdoin/feedcode/actions/workflows/ci.yml/badge.svg)](https://github.com/watdasouvikdoin/feedcode/actions/workflows/ci.yml)
+[![CI](https://github.com/watdasouvikdoin/FeedCode/actions/workflows/ci.yml/badge.svg)](https://github.com/watdasouvikdoin/FeedCode/actions/workflows/ci.yml)
 
 FeedCode is a REST API that reviews code. An authenticated user sends a snippet or a unified
 diff and gets back a structured review: a list of comments, each with a file, line range,
@@ -123,7 +123,7 @@ LangChain/LangGraph dependency tree; nothing in the code needs 3.13.
 ### With Docker (API + PostgreSQL)
 
 ```bash
-git clone https://github.com/watdasouvikdoin/feedcode.git && cd feedcode
+git clone https://github.com/watdasouvikdoin/FeedCode.git && cd FeedCode
 docker compose up --build
 ```
 
