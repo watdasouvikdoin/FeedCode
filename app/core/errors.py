@@ -30,6 +30,11 @@ class AuthenticationError(AppError):
     code = "unauthorized"
 
 
+class PermissionDeniedError(AppError):
+    status_code = status.HTTP_403_FORBIDDEN
+    code = "forbidden"
+
+
 class NotFoundError(AppError):
     status_code = status.HTTP_404_NOT_FOUND
     code = "not_found"

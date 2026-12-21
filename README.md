@@ -82,6 +82,9 @@ web/               React + TypeScript frontend (Vite, Tailwind v4)
 ## Features
 
 - **JWT auth**: register, login, `me`; bcrypt password hashing.
+- **API tokens** for scripts and bots: `fc_...` tokens that work like a login, stored only as a
+  SHA-256 hash, shown once, and revocable. Managing tokens needs a password login, so a leaked
+  token can't create more tokens.
 - **Projects**: group reviews; every query is scoped to the current user.
 - **Reviews** of a snippet or a unified diff (real new-file line numbers per hunk),
   synchronous, stored with status `pending → completed | failed`, latency and model name.
@@ -205,6 +208,8 @@ Base path: `/api/v1`. Full interactive docs at `/docs`.
 | GET | `/reviews` | history: `?project_id=&severity=&category=&limit=&offset=` |
 | GET / DELETE | `/reviews/{id}` | one review with comments / delete it |
 | GET | `/stats` | counts by severity and category, top categories |
+| POST / GET | `/tokens` | create an API token (shown once) / list your tokens |
+| DELETE | `/tokens/{id}` | revoke an API token |
 
 ```bash
 BASE=http://localhost:8000/api/v1
@@ -229,6 +234,11 @@ git diff | python3 -c 'import sys,json;print(json.dumps({"diff":sys.stdin.read()
 
 curl -s "$BASE/reviews?severity=critical&limit=5" -H "Authorization: Bearer $TOKEN"
 curl -s $BASE/stats -H "Authorization: Bearer $TOKEN"
+
+# Make an API token for a script or bot (needs the login token; the fc_ token is shown once)
+curl -s -X POST $BASE/tokens -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"name":"github-action"}'
+# Then use it exactly like the login token: -H "Authorization: Bearer fc_..."
 ```
 
 Example response from `POST /reviews` (offline fake reviewer, trimmed):
@@ -267,7 +277,7 @@ Errors always look like this:
 
 ## Testing and CI
 
-- **136 tests** (unit + integration), **98.7% line coverage** of `app/`.
+- **144 tests** (unit + integration), **98.8% line coverage** of `app/`.
 - Unit tests: security helpers, settings, diff parser, input/output guardrails, the agent's
   retry/validate/aggregate logic, Gemini client (stubbed), rate limiter, eval scorer.
 - Integration tests hit every endpoint through FastAPI's TestClient, including auth failures
@@ -340,6 +350,13 @@ fast, CI needs no key, and changing provider is one new class.
 which fits a horizontally scaled API. Trade-off: a token can't be revoked before it expires,
 so lifetimes are short (60 min). The algorithm is pinned on decode (no `alg=none` or key
 confusion) and `exp`, `iat`, `sub` are required.
+
+**API tokens next to JWTs.** A bot can't type a password, and a 60-minute JWT is a poor fit for
+a CI job. API tokens (`fc_` plus 32 random bytes) are long-lived but revocable: the server keeps
+only a SHA-256 hash, so a database leak doesn't expose usable tokens. SHA-256 rather than bcrypt
+because the token is random and long, so it can't be guessed, and a fast hash keeps the lookup
+cheap on every request. Creating, listing and deleting tokens requires a password login, so a
+stolen token can't mint new tokens or delete the owner's other ones.
 
 **404, not 403, for other users' data.** Returning 403 would confirm that an id exists. Every
 query filters by the owner, so another user's review is simply "not found".

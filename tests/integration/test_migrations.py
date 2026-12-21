@@ -18,7 +18,7 @@ def test_upgrade_head_matches_models(tmp_path):
     engine = create_engine(url)
     with engine.connect() as connection:
         tables = set(inspect(connection).get_table_names())
-        assert {"users", "projects", "reviews", "review_comments"} <= tables
+        assert {"users", "projects", "reviews", "review_comments", "api_tokens"} <= tables
         diff = compare_metadata(MigrationContext.configure(connection), Base.metadata)
     engine.dispose()
     assert diff == []

@@ -1,5 +1,7 @@
-"""Password hashing (bcrypt) and JWT access tokens (PyJWT)."""
+"""Password hashing (bcrypt), JWT access tokens (PyJWT) and API tokens."""
 
+import hashlib
+import secrets
 from datetime import UTC, datetime, timedelta
 
 import bcrypt
@@ -48,3 +50,23 @@ def decode_access_token(token: str, settings: Settings) -> str:
     if payload.get("type") != "access":
         raise jwt.InvalidTokenError("wrong token type")
     return str(payload["sub"])
+
+
+# --- API tokens -------------------------------------------------------------------------
+
+API_TOKEN_PREFIX = "fc_"  # noqa: S105 (a public marker, not a secret)
+
+
+def generate_api_token() -> str:
+    """A random token with 256 bits of entropy, e.g. fc_Xk3...; the prefix makes it easy to spot."""
+    return API_TOKEN_PREFIX + secrets.token_urlsafe(32)
+
+
+def hash_api_token(token: str) -> str:
+    """SHA-256, not bcrypt: the token is random and long, so a fast hash is safe and lookups stay
+    cheap on every request. bcrypt exists to slow down guessing of short human passwords."""
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def is_api_token(credential: str) -> bool:
+    return credential.startswith(API_TOKEN_PREFIX)

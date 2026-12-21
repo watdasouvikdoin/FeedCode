@@ -37,3 +37,15 @@ def test_refresh_type_token_rejected():
     )
     with pytest.raises(jwt.InvalidTokenError):
         decode_access_token(token, settings)
+
+
+def test_api_tokens_are_random_prefixed_and_hashed():
+    from app.core.security import generate_api_token, hash_api_token, is_api_token
+
+    first, second = generate_api_token(), generate_api_token()
+    assert first != second
+    assert first.startswith("fc_") and len(first) > 40
+    assert is_api_token(first) and not is_api_token("eyJhbGciOi.jwt.token")
+    assert hash_api_token(first) == hash_api_token(first)
+    assert hash_api_token(first) != hash_api_token(second)
+    assert len(hash_api_token(first)) == 64 and first not in hash_api_token(first)

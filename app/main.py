@@ -10,7 +10,7 @@ from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.db.session import build_engine, build_session_factory
-from app.routers import auth, health, projects, reviews, stats
+from app.routers import auth, health, projects, reviews, stats, tokens
 from app.services.github import GitHubClient
 from app.services.rate_limit import SlidingWindowRateLimiter
 
@@ -86,4 +86,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(projects.router, prefix=API_PREFIX)
     app.include_router(reviews.router, prefix=API_PREFIX)
     app.include_router(stats.router, prefix=API_PREFIX)
+    app.include_router(tokens.router, prefix=API_PREFIX)
     return app
