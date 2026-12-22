@@ -159,7 +159,7 @@ export function LandingView({ signedIn = false }: { signedIn?: boolean }) {
 
           <div className="mt-16 flex flex-col sm:flex-row gap-6 sm:items-center justify-between border-t border-ink pt-8">
             <p className="text-2xl sm:text-3xl font-medium tracking-tight max-w-xl">Try it on your own code.</p>
-            <ButtonLink to={signedIn ? "/app/review" : "/signup"}>Create a free account <span aria-hidden>→</span></ButtonLink>
+            <ButtonLink to={signedIn ? "/app/review" : "/signup"}>{signedIn ? "Start a review" : "Create a free account"} <span aria-hidden>→</span></ButtonLink>
           </div>
         </section>
       </main>
