@@ -19,6 +19,7 @@ validation, with one retry).
 - [Features](#features)
 - [Tech stack](#tech-stack)
 - [Run it locally](#run-it-locally)
+- [Review pull requests automatically](#review-pull-requests-automatically)
 - [Configuration](#configuration)
 - [API usage](#api-usage)
 - [Testing and CI](#testing-and-ci)
@@ -93,6 +94,8 @@ web/               React + TypeScript frontend (Vite, Tailwind v4)
   (`bug | security | performance | style | testing | maintainability`), `message`, `suggestion`.
 - **GitHub PR reviews**: send a public PR URL; the diff is fetched from the GitHub API
   (URL strictly parsed, so the server can't be pointed at other hosts).
+- **GitHub Action**: add one workflow file to a repo and every pull request gets a FeedCode
+  review, with comments on the changed lines. See [Review pull requests automatically](#review-pull-requests-automatically).
 - **History** with pagination and filters (project, severity, category).
 - **Stats**: counts by severity and category plus the top categories.
 - **Guardrails**: size limits (413), empty / binary / non-code rejection (422), prompt-injection
@@ -275,9 +278,50 @@ Errors always look like this:
            "details": {"limit_lines": 500, "actual_lines": 812}}}
 ```
 
+## Review pull requests automatically
+
+FeedCode ships a GitHub Action ([`.github/actions/feedcode-review`](.github/actions/feedcode-review))
+that reviews every pull request and posts the results as a GitHub review: a summary with counts
+by severity, and a comment on each changed line FeedCode flagged.
+
+1. Create an API token: sign in at [`/docs`](https://feedcode-ohue.onrender.com/docs), call
+   `POST /api/v1/tokens`, and copy the `fc_...` token (it is shown once).
+2. In your repository, add it under **Settings → Secrets and variables → Actions** as
+   `FEEDCODE_TOKEN`.
+3. Add `.github/workflows/feedcode.yml`:
+
+```yaml
+name: FeedCode review
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write # to post the review
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: watdasouvikdoin/FeedCode/.github/actions/feedcode-review@main
+        with:
+          feedcode-token: ${{ secrets.FEEDCODE_TOKEN }}
+          # fail-on: major   # optional: fail the check on major or critical findings
+```
+
+How it works: the action downloads the PR's diff with the workflow's own `GITHUB_TOKEN`, so it
+also works on private repositories, sends it to `POST /api/v1/reviews`, and posts one review.
+GitHub only accepts comments on lines inside the diff, so the action works out which new-file
+lines are in each hunk and lists any other findings in the summary rather than letting GitHub
+reject the review. It retries while the free-tier server wakes up, and skips (with a warning)
+diffs that are over FeedCode's size limit. Pull requests from forks get no secrets on GitHub,
+so they are skipped. The script uses only the Python standard library, so there is no install step.
+
 ## Testing and CI
 
-- **144 tests** (unit + integration), **98.8% line coverage** of `app/`.
+- **161 tests** (unit + integration), **98.8% line coverage** of `app/`. The GitHub Action
+  script has its own tests with GitHub and FeedCode faked.
 - Unit tests: security helpers, settings, diff parser, input/output guardrails, the agent's
   retry/validate/aggregate logic, Gemini client (stubbed), rate limiter, eval scorer.
 - Integration tests hit every endpoint through FastAPI's TestClient, including auth failures

@@ -1,0 +1,32 @@
+name: FeedCode review
+description: Review a pull request with FeedCode and post the comments on the changed lines.
+author: Souvik Ghosh
+branding:
+  icon: message-square
+  color: gray-dark
+
+inputs:
+  feedcode-token:
+    description: A FeedCode API token (fc_...). Store it as a repository secret.
+    required: true
+  feedcode-url:
+    description: Base URL of the FeedCode API.
+    default: https://feedcode-ohue.onrender.com
+  github-token:
+    description: Token used to read the diff and post the review.
+    default: ${{ github.token }}
+  fail-on:
+    description: Fail the check when a comment is at least this severe (critical, major, minor, info), or "none".
+    default: none
+
+runs:
+  using: composite
+  steps:
+    - name: Review the pull request
+      shell: bash
+      env:
+        FEEDCODE_TOKEN: ${{ inputs.feedcode-token }}
+        FEEDCODE_URL: ${{ inputs.feedcode-url }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        FEEDCODE_FAIL_ON: ${{ inputs.fail-on }}
+      run: python3 "${{ github.action_path }}/review.py"
