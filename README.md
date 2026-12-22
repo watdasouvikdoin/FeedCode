@@ -284,6 +284,9 @@ FeedCode ships a GitHub Action ([`.github/actions/feedcode-review`](.github/acti
 that reviews every pull request and posts the results as a GitHub review: a summary with counts
 by severity, and a comment on each changed line FeedCode flagged.
 
+**See it live:** [feedcode-demo pull request #1](https://github.com/watdasouvikdoin/feedcode-demo/pull/1),
+where the action left four comments on the changed lines.
+
 1. Create an API token: sign in at [`/docs`](https://feedcode-ohue.onrender.com/docs), call
    `POST /api/v1/tokens`, and copy the `fc_...` token (it is shown once).
 2. In your repository, add it under **Settings → Secrets and variables → Actions** as
