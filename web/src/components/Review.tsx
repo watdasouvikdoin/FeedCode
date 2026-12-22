@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { countBy, fmtDateTime, fmtSeconds, location, pad, plural } from "../lib/format";
+import {countBy, fmtDateTime, fmtSeconds, location, plural} from "../lib/format";
 import { SEVERITIES, type Comment, type Review, type Severity } from "../lib/types";
 import { CodeView } from "./CodeView";
 import { cx, Label, Notice, SEV_BG, SEV_LABEL, SeverityBadge, SeveritySquare } from "./ui";
@@ -18,7 +18,7 @@ export function CommentCard({ comment, index, file, active, onSelect }: { commen
       >
         <div className="relative border-r border-ink py-4 flex justify-center">
           <span aria-hidden className={cx("absolute left-0 top-0 bottom-0 w-1", SEV_BG[comment.severity])} />
-          <span className="font-mono text-sm tabular-nums text-mute group-hover:text-ink">{pad(index + 1)}</span>
+          <span className="font-mono text-sm tabular-nums text-mute group-hover:text-ink">{String(index + 1)}</span>
         </div>
         <div className="p-3.5 sm:p-5 flex flex-col gap-3 min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -57,7 +57,7 @@ export function SeverityStrip({ counts, className }: { counts: Partial<Record<Se
             <SeveritySquare severity={s} />
             {SEV_LABEL[s]}
           </dt>
-          <dd className={cx("font-mono text-2xl sm:text-3xl tabular-nums", !counts[s] && "text-mute")}>{pad(counts[s] ?? 0)}</dd>
+          <dd className={cx("font-mono text-2xl sm:text-3xl tabular-nums", !counts[s] && "text-mute")}>{String(counts[s] ?? 0)}</dd>
         </div>
       ))}
     </dl>
@@ -70,7 +70,7 @@ export function ReviewHeader({ review, actions }: { review: Review; actions?: Re
   return (
     <header className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <Label className="text-mute">Review {pad(review.id, 3)}</Label>
+        <Label className="text-mute">Review {review.id}</Label>
         <span className="font-mono text-xs">{review.filename ?? "Untitled input"}</span>
         {review.language && <Label className="text-mute">{review.language}</Label>}
         {review.source_url && (
@@ -82,8 +82,7 @@ export function ReviewHeader({ review, actions }: { review: Review; actions?: Re
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2 gap-6 lg:gap-12 items-end">
         <h1 className="text-headline font-medium">
-          {n === 0 ? "Looks clean." : plural(n, "issue")}
-          {n > 0 && <span className="text-mute"> found.</span>}
+          {n === 0 ? "No issues found" : `${plural(n, "issue")} found`}
         </h1>
         <p className="text-sub leading-relaxed max-w-xl">{review.summary}</p>
       </div>
@@ -191,7 +190,7 @@ export function ReviewLoading({ code, filename, startedAt, fixedLine }: { code: 
         <div className="flex flex-col gap-4">
           <p className="flex gap-3 items-baseline"><Label className="text-mute">Reviewing</Label><span className="font-mono text-xs">{filename ?? "input"}</span></p>
           <p className="font-mono text-[clamp(4rem,10vw,9rem)] leading-none tracking-[-0.06em] tabular-nums pb-2" aria-hidden>
-            {pad(line)}<span className="text-mute">/{pad(total)}</span>
+            {String(line)}<span className="text-mute">/{String(total)}</span>
           </p>
           <p role="status" className="font-mono text-sm">
             analyzing line {line}/{total}
@@ -204,7 +203,7 @@ export function ReviewLoading({ code, filename, startedAt, fixedLine }: { code: 
             const current = !done && progress > i;
             return (
               <li key={step} className={cx("grid grid-cols-[3rem_1fr_auto] items-center h-12 border-b border-ink px-3 transition-colors duration-100", current && "bg-ink text-paper")}>
-                <span className="font-mono text-xs opacity-70">{pad(i + 1)}</span>
+                <span className="font-mono text-xs opacity-70">{String(i + 1)}</span>
                 <span className="label">{step}</span>
                 <span className="label">{done ? "Done" : current ? "Now" : ""}</span>
               </li>

@@ -74,10 +74,9 @@ export function Page({ children, className }: { children: ReactNode; className?:
 }
 
 /** Page title block: index label, big title, optional lede and actions. */
-export function PageTitle({ index, title, lede, actions }: { index: string; title: ReactNode; lede?: ReactNode; actions?: ReactNode }) {
+export function PageTitle({ title, lede, actions }: { title: ReactNode; lede?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="flex flex-col gap-5 mb-10 sm:mb-14">
-      <span className="label text-mute">{index}</span>
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <h1 className="text-headline font-medium max-w-5xl text-balance">{title}</h1>
         {actions && <div className="flex flex-wrap gap-3 shrink-0">{actions}</div>}
@@ -98,7 +97,6 @@ export function SiteFooter() {
         <ul className="flex flex-wrap gap-x-6 gap-y-3">
           <li><a className="label underline underline-offset-4 decoration-1 hover:decoration-2" href={REPO_URL}>GitHub ↗</a></li>
           <li><a className="label underline underline-offset-4 decoration-1 hover:decoration-2" href={DOCS_URL}>API docs ↗</a></li>
-          <li><Link className="label underline underline-offset-4 decoration-1 hover:decoration-2" to="/states">All states</Link></li>
         </ul>
       </div>
     </footer>

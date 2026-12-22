@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Page, PageTitle } from "../components/Shell";
 import { ButtonLink, cx, EmptyState, SectionHead, SEV_BG, SEV_LABEL } from "../components/ui";
 import { api } from "../lib/api";
-import { pad } from "../lib/format";
+
 import { CATEGORIES, SEVERITIES, type Category, type Stats } from "../lib/types";
 
 /** What each category usually means in practice, for the "most common" list. */
@@ -30,7 +30,7 @@ function Bar({ label, value, max, total, fill }: { label: ReactNode; value: numb
         <div className={cx("absolute inset-y-0 left-0", fill)} style={{ width: `${Math.max(w, value ? 1.5 : 0)}%` }} />
       </div>
       <span className="font-mono text-sm tabular-nums text-right">
-        {pad(value)} <span className="text-mute">· {pct(value, total)}%</span>
+        {String(value)} <span className="text-mute">· {pct(value, total)}%</span>
       </span>
     </div>
   );
@@ -40,7 +40,7 @@ export function StatsView({ stats }: { stats: Stats }) {
   if (stats.total_reviews === 0) {
     return (
       <>
-        <PageTitle index="05 / Stats" title="No numbers yet." />
+        <PageTitle title="Stats" lede="No reviews yet, so there is nothing to count." />
         <EmptyState
           mark="0.0"
           title="Stats start with your first review."
@@ -58,12 +58,12 @@ export function StatsView({ stats }: { stats: Stats }) {
 
   return (
     <>
-      <PageTitle index="05 / Stats" title={<>What your code<span className="text-mute"> keeps getting wrong.</span></>} />
+      <PageTitle title="Stats" lede="What your reviews keep finding, across every project." />
 
       <dl className="grid grid-cols-2 lg:grid-cols-4 border-y border-ink mb-16">
         {[
-          ["Reviews", pad(stats.total_reviews)],
-          ["Issues found", pad(stats.total_comments)],
+          ["Reviews", String(stats.total_reviews)],
+          ["Issues found", String(stats.total_comments)],
           ["Per review", perReview.toFixed(1)],
           ["Critical + major", `${pct(blocking, stats.total_comments)}%`],
         ].map(([k, v], i) => (
@@ -76,7 +76,7 @@ export function StatsView({ stats }: { stats: Stats }) {
 
       <div className="grid lg:grid-cols-2 gap-x-16 gap-y-14 mb-16">
         <section>
-          <SectionHead index="A" title="Issues by severity" aside={`${stats.total_comments} total`} />
+          <SectionHead title="Issues by severity" aside={`${stats.total_comments} total`} />
           <div className="mt-4">
             {SEVERITIES.map((s) => (
               <Bar
@@ -91,7 +91,7 @@ export function StatsView({ stats }: { stats: Stats }) {
           </div>
         </section>
         <section>
-          <SectionHead index="B" title="Issues by category" aside={`${stats.total_comments} total`} />
+          <SectionHead title="Issues by category" aside={`${stats.total_comments} total`} />
           <div className="mt-4">
             {[...CATEGORIES]
               .sort((a, b) => (stats.by_category[b] ?? 0) - (stats.by_category[a] ?? 0))
@@ -103,14 +103,14 @@ export function StatsView({ stats }: { stats: Stats }) {
       </div>
 
       <section>
-        <SectionHead index="C" title="Most common problem types" />
+        <SectionHead title="Most common problem types" />
         <ol className="mt-2">
           {stats.top_categories.map((t, i) => (
             <li key={t.category} className="grid grid-cols-[3rem_1fr_auto] sm:grid-cols-[5rem_1fr_1.5fr_auto] items-baseline gap-4 py-5 border-b border-ink">
-              <span className="font-mono text-mute tabular-nums">{pad(i + 1)}</span>
+              <span className="font-mono text-mute tabular-nums">{String(i + 1)}</span>
               <span className="text-2xl sm:text-4xl font-medium tracking-tight capitalize">{t.category}</span>
               <span className="hidden sm:block text-sub text-sm">{CATEGORY_NOTE[t.category]}</span>
-              <span className="font-mono text-lg tabular-nums">{pad(t.count)}</span>
+              <span className="font-mono text-lg tabular-nums">{String(t.count)}</span>
             </li>
           ))}
         </ol>

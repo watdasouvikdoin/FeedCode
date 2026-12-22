@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Page, PageTitle } from "../components/Shell";
 import { Button, EmptyState, Label } from "../components/ui";
 import { api, ApiError } from "../lib/api";
-import { fmtDate, pad } from "../lib/format";
+import {fmtDate} from "../lib/format";
 import type { Project } from "../lib/types";
 
 interface Props {
@@ -28,8 +28,7 @@ export function ProjectsView({ projects, onCreate, onDelete, error, confirmingId
   return (
     <>
       <PageTitle
-        index="06 / Projects"
-        title={<>Group reviews<span className="text-mute"> by codebase.</span></>}
+        title="Projects"
         lede="Pick a project when you start a review, then filter history and stats by it. Deleting a project keeps its reviews; they just become unassigned."
       />
 
@@ -71,7 +70,7 @@ export function ProjectsView({ projects, onCreate, onDelete, error, confirmingId
           <ul className="border-t border-ink">
             {projects.map((p, i) => (
               <li key={p.id} className="grid grid-cols-[2.5rem_1fr_auto] sm:grid-cols-[4rem_1fr_auto_auto] items-center gap-4 py-5 border-b border-ink">
-                <span className="font-mono text-sm text-mute tabular-nums">{pad(i + 1)}</span>
+                <span className="font-mono text-sm text-mute tabular-nums">{String(i + 1)}</span>
                 <span className="min-w-0">
                   <span className="block text-2xl sm:text-3xl font-medium tracking-tight truncate">{p.name}</span>
                   <Link to={`/app/history?project=${p.id}`} className="label text-mute underline underline-offset-4 hover:text-ink sm:hidden">View reviews</Link>

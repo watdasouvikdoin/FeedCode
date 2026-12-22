@@ -181,7 +181,7 @@ export function NewReviewScreen() {
 
   return (
     <Page>
-      <PageTitle index="02 / New review" title={<>Paste code.<span className="text-mute"> Get line‑level comments.</span></>} />
+      <PageTitle title="New review" lede="Paste code, a diff or a GitHub pull request link. Comments come back on the lines they are about." />
       {phase.name === "loading" ? (
         <ReviewLoading code={loadingCode} filename={draft.filename || (draft.mode === "pr" ? "pull request" : null)} startedAt={phase.startedAt} />
       ) : (
@@ -229,7 +229,7 @@ export function ReviewDetailScreen() {
     <Page>
       {review.status === "failed" ? (
         <div className="flex flex-col gap-8">
-          <PageTitle index={`Review ${review.id}`} title="This review failed." />
+          <PageTitle title={`Review ${review.id} failed`} />
           <ReviewError kind="ai_unavailable" message={review.error_message ?? undefined} onRetry={() => navigate("/app/review")} />
         </div>
       ) : (

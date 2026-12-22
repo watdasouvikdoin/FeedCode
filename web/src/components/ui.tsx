@@ -1,4 +1,4 @@
-import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useId, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { Link, type LinkProps } from "react-router";
 import type { Severity } from "../lib/types";
 
@@ -25,6 +25,11 @@ export function ButtonLink({ variant = "primary", className, ...rest }: LinkProp
   return <Link className={cx(BUTTON_BASE, BUTTON_VARIANT[variant], className)} {...rest} />;
 }
 
+/** A button-styled link to a place on the same page, such as "#pull-requests". */
+export function ButtonAnchor({ variant = "primary", className, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: Variant }) {
+  return <a className={cx(BUTTON_BASE, BUTTON_VARIANT[variant], className)} {...rest} />;
+}
+
 /** Inline text link: underlined, ink only. */
 export function TextLink({ className, ...rest }: LinkProps) {
   return <Link className={cx("underline underline-offset-4 decoration-1 hover:decoration-2", className)} {...rest} />;
@@ -36,12 +41,11 @@ export function Label({ children, className, as: Tag = "span" }: { children: Rea
   return <Tag className={cx("label", className)}>{children}</Tag>;
 }
 
-/** Section header: numbered mono label on a hairline, the core layout device. */
-export function SectionHead({ index, title, aside, className }: { index?: string; title: string; aside?: ReactNode; className?: string }) {
+/** Section header: a mono label on a hairline. */
+export function SectionHead({ title, aside, className }: { title: string; aside?: ReactNode; className?: string }) {
   return (
     <div className={cx("flex items-baseline justify-between gap-4 border-t border-line pt-3", className)}>
       <h2 className="label">
-        {index && <span className="text-mute mr-3">{index}</span>}
         {title}
       </h2>
       {aside && <div className="label text-mute">{aside}</div>}

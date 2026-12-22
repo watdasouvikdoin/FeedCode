@@ -35,8 +35,7 @@ export function AuthView({ mode, onSubmit, busy, error, initialEmail = "" }: Pro
       <section className="bg-ink text-paper on-ink p-6 sm:p-10 flex flex-col justify-between gap-16 min-h-[40vh] lg:min-h-dvh">
         <div className="text-paper [&_a]:text-paper"><Wordmark /></div>
         <div className="flex flex-col gap-6">
-          <span className="label text-paper/60">03 / {signup ? "Sign up" : "Sign in"}</span>
-          <h1 className="text-display font-medium">{signup ? <>Make an<br />account.</> : <>Sign<br />in.</>}</h1>
+          <h1 className="text-display font-medium">{signup ? <>Create an<br />account</> : <>Sign in</>}</h1>
           <p className="text-paper/75 max-w-md leading-relaxed">
             {signup
               ? "An email and a password. Your reviews, projects and stats are private to your account."

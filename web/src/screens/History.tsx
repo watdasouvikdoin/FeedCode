@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { Page, PageTitle } from "../components/Shell";
 import { ButtonLink, cx, EmptyState, SelectField, SEV_LABEL, SeveritySquare } from "../components/ui";
 import { api } from "../lib/api";
-import { fmtDate, fmtSeconds, pad } from "../lib/format";
+import {fmtDate, fmtSeconds} from "../lib/format";
 import { CATEGORIES, SEVERITIES, type Project, type ReviewSummary } from "../lib/types";
 
 export interface HistoryFilters { project_id: string; severity: string; category: string }
@@ -48,8 +48,7 @@ export function HistoryView({ items, total, projects, filters, onFilter, loading
   return (
     <>
       <PageTitle
-        index="04 / History"
-        title={<>Every review,<span className="text-mute"> newest first.</span></>}
+        title="History"
         actions={<ButtonLink to="/app/review">New review →</ButtonLink>}
       />
       <div className="grid sm:grid-cols-3 gap-5 border-t border-ink pt-6 mb-8" role="group" aria-label="Filters">
@@ -101,7 +100,7 @@ export function HistoryView({ items, total, projects, filters, onFilter, loading
             <tbody>
               {items.map((r) => (
                 <tr key={r.id} className="border-b border-rule last:border-0 hover:bg-wash transition-colors duration-100 relative">
-                  <td className="font-mono text-xs text-mute py-4 px-3 pl-0 tabular-nums">{pad(r.id, 3)}</td>
+                  <td className="font-mono text-xs text-mute py-4 px-3 pl-0 tabular-nums">{r.id}</td>
                   <td className="py-4 px-3 font-mono text-sm">
                     <Link to={`/app/reviews/${r.id}`} className="after:absolute after:inset-0 hover:underline underline-offset-4">
                       {r.filename ?? "Untitled input"}
@@ -110,7 +109,7 @@ export function HistoryView({ items, total, projects, filters, onFilter, loading
                   <td className="py-4 px-3 text-sm text-sub">{projectName(r.project_id)}</td>
                   <td className="py-4 px-3 label">{SOURCE[r.source_type]}</td>
                   <td className="py-4 px-3 font-mono text-xs">{fmtDate(r.created_at)}</td>
-                  <td className="py-4 px-3 font-mono text-sm text-right tabular-nums">{r.status === "failed" ? "—" : pad(r.comment_count)}</td>
+                  <td className="py-4 px-3 font-mono text-sm text-right tabular-nums">{r.status === "failed" ? "—" : String(r.comment_count)}</td>
                   <td className="py-4 px-3"><Worst r={r} /></td>
                   <td className="py-4 px-3 font-mono text-xs text-right text-sub tabular-nums">{fmtSeconds(r.latency_ms)}</td>
                   <td className="py-4 px-3"><Status r={r} /></td>
@@ -126,7 +125,7 @@ export function HistoryView({ items, total, projects, filters, onFilter, loading
                   <span className="font-mono text-sm truncate">{r.filename ?? "Untitled input"}</span>
                   <Status r={r} />
                   <span className="label text-mute">{fmtDate(r.created_at)} · {SOURCE[r.source_type]} · {projectName(r.project_id)}</span>
-                  <span className="font-mono text-sm tabular-nums text-right">{r.status === "failed" ? "—" : pad(r.comment_count)}</span>
+                  <span className="font-mono text-sm tabular-nums text-right">{r.status === "failed" ? "—" : String(r.comment_count)}</span>
                   <span className="col-span-2"><Worst r={r} /></span>
                 </Link>
               </li>

@@ -3,21 +3,33 @@ import { CodeView } from "../components/CodeView";
 import { CommentCard } from "../components/Review";
 import { DOCS_URL, REPO_URL, SiteFooter, Wordmark } from "../components/Shell";
 import { ThemeToggle } from "../components/ThemeToggle";
-import { ButtonLink, Label, SectionHead } from "../components/ui";
+import { ButtonAnchor, ButtonLink, Label, SectionHead, SeverityBadge } from "../components/ui";
 import { FIXTURE_COMMENTS, FIXTURE_REVIEW } from "../lib/fixtures";
 
 // Real numbers from eval/results.json (Gemini 3.5 Flash-Lite) and the test suite.
 const FACTS = [
   { value: "95%", label: "Seeded bugs caught", note: "20 of 21 planted issues across Python, JavaScript and Java" },
   { value: "3.4", unit: "s", label: "Average review", note: "Mean latency over the 24-snippet evaluation set" },
-  { value: "136", label: "Tests", note: "Unit and integration, run against PostgreSQL in CI on every push" },
+  { value: "161", label: "Tests", note: "Unit and integration, run against PostgreSQL in CI on every push" },
 ];
 
-const STEPS = [
-  { n: "01", title: "Paste", body: "Code, a unified diff, or a public GitHub pull request link. Up to 500 lines per review." },
-  { n: "02", title: "Review", body: "A LangGraph agent asks Gemini for findings, drops any that point at lines you didn't send, and retries once if the answer isn't valid JSON." },
-  { n: "03", title: "Fix", body: "Comments come back ranked by severity, each with a location and a suggested fix. Every review is saved to your history." },
+const DEMO_PR = "https://github.com/watdasouvikdoin/feedcode-demo/pull/1";
+
+// The real comment FeedCode's GitHub Action left on the demo pull request (review #35).
+const PR_LINES: [number, string, string][] = [
+  [20, " ", "def find_customer(conn, email):"],
+  [21, " ", '    """Look up a customer by email."""'],
+  [22, "+", "    cursor = conn.execute(f\"SELECT id, name FROM customers WHERE email = '{email}'\")"],
 ];
+
+const WORKFLOW = `on: pull_request
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: watdasouvikdoin/FeedCode/.github/actions/feedcode-review@main
+        with:
+          feedcode-token: \${{ secrets.FEEDCODE_TOKEN }}`;
 
 const PREVIEW_CODE = FIXTURE_REVIEW.input_text.split("\n").slice(11, 28).join("\n");
 const PREVIEW_COMMENTS = FIXTURE_COMMENTS.filter((c) => c.line_start >= 12 && c.line_end <= 28);
@@ -47,20 +59,16 @@ export function LandingView({ signedIn = false }: { signedIn?: boolean }) {
       <main id="main" className="flex-1">
         {/* Hero */}
         <section className="mx-auto max-w-[1440px] px-5 sm:px-8 pt-12 sm:pt-20 pb-14 sm:pb-20">
-          <div className="flex justify-between label text-mute mb-8 sm:mb-12 border-t border-ink pt-3">
-            <span>01 / FeedCode</span>
-            <span className="hidden sm:inline">AI code review service</span>
-          </div>
           <h1 className="text-display font-medium">
             Code review in<span className="text-mute italic"> seconds.</span>
           </h1>
           <div className="mt-10 sm:mt-14 grid md:grid-cols-[1fr_auto] gap-8 items-end">
             <p className="text-lg sm:text-xl text-sub leading-relaxed max-w-2xl">
-              Paste a snippet, a diff or a GitHub pull request. FeedCode returns line-level comments with a severity, a category and a suggested fix.
+              Paste a snippet or a diff, or let it review your pull requests on GitHub. You get comments on the exact lines, each with a severity and a suggested fix.
             </p>
             <div className="flex flex-wrap gap-3">
               <ButtonLink to={signedIn ? "/app/review" : "/signup"}>Start reviewing <span aria-hidden>→</span></ButtonLink>
-              <ButtonLink to="/states" variant="secondary">See every screen</ButtonLink>
+              <ButtonAnchor href="#pull-requests" variant="secondary">Review pull requests</ButtonAnchor>
             </div>
           </div>
         </section>
@@ -69,8 +77,8 @@ export function LandingView({ signedIn = false }: { signedIn?: boolean }) {
         <section aria-labelledby="preview-title" className="border-y border-ink bg-wash">
           <div className="mx-auto max-w-[1440px] px-5 sm:px-8 py-12 sm:py-16">
             <div className="flex flex-wrap justify-between gap-3 mb-6">
-              <Label as="h2"><span id="preview-title">Fig. 1 — A review of orders.py</span></Label>
-              <Label className="text-mute">Example output, 3 of 6 comments shown</Label>
+              <Label as="h2"><span id="preview-title">Example: a review of orders.py</span></Label>
+              <Label className="text-mute">3 of 6 comments shown</Label>
             </div>
             <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
               <CodeView code={PREVIEW_CODE} firstLine={12} filename="orders.py" comments={PREVIEW_COMMENTS} activeId={PREVIEW_COMMENTS[0].id} />
@@ -102,20 +110,54 @@ export function LandingView({ signedIn = false }: { signedIn?: boolean }) {
           </p>
         </section>
 
-        {/* How it works */}
-        <section aria-labelledby="how-title" className="mx-auto max-w-[1440px] px-5 sm:px-8 pb-20 sm:pb-28">
-          <SectionHead index="02" title="How it works" />
-          <h2 id="how-title" className="sr-only">How it works</h2>
-          <ol className="mt-2">
-            {STEPS.map((s) => (
-              <li key={s.n} className="grid grid-cols-[3.5rem_1fr] md:grid-cols-[8rem_minmax(0,22rem)_1fr] gap-x-6 gap-y-3 py-8 sm:py-10 border-b border-ink items-start">
-                <span className="font-mono text-mute tabular-nums pt-3">{s.n}</span>
-                <span className="text-headline font-medium -mt-1">{s.title}</span>
-                <p className="col-start-2 md:col-start-auto text-sub leading-relaxed max-w-xl md:text-lg md:pt-2">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-12 flex flex-col sm:flex-row gap-6 sm:items-center justify-between">
+        {/* Pull request bot */}
+        <section id="pull-requests" aria-labelledby="pr-title" className="mx-auto max-w-[1440px] px-5 sm:px-8 pb-20 sm:pb-28 scroll-mt-6">
+          <SectionHead title="On your pull requests" aside={<a href={DEMO_PR} className="underline underline-offset-4 hover:text-ink">See the demo pull request ↗</a>} />
+          <div className="mt-8 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-10 lg:gap-14 items-start">
+            <div className="flex flex-col gap-6">
+              <h2 id="pr-title" className="text-headline font-medium text-balance">It comments on the pull request, where you already are.</h2>
+              <p className="text-sub leading-relaxed max-w-xl md:text-lg">
+                Add one workflow file and a FeedCode token to a repository. Every pull request gets a review: a short summary,
+                and a comment on each changed line it flags. Findings outside the diff go in the summary, so nothing is lost.
+              </p>
+              <pre className="border border-ink bg-wash p-4 font-mono text-xs leading-relaxed overflow-x-auto"><code>{WORKFLOW}</code></pre>
+            </div>
+
+            <figure className="min-w-0 border border-ink bg-paper">
+              <figcaption className="flex justify-between gap-4 px-4 py-3 border-b border-ink">
+                <span className="font-mono text-xs">shop.py</span>
+                <a href={DEMO_PR} className="label text-mute underline underline-offset-4 hover:text-ink">feedcode-demo #1</a>
+              </figcaption>
+              <div className="font-mono text-xs sm:text-[13px] overflow-x-auto">
+                {PR_LINES.map(([n, kind, text]) => (
+                  <div key={n} className={`flex whitespace-pre ${kind === "+" ? "bg-sev-critical-tint" : ""}`}>
+                    <span className="w-12 shrink-0 text-right pr-3 py-1 text-mute select-none">{n}</span>
+                    <span className="w-5 shrink-0 py-1 text-mute select-none">{kind}</span>
+                    <span className="py-1 pr-4">{text}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="border-t border-ink m-3 sm:m-4 mt-0 sm:mt-0 border-x border-b">
+                <div className="flex items-center gap-3 px-4 py-3 border-b border-rule">
+                  <span className="font-mono text-xs font-medium">feedcode</span>
+                  <span className="label text-mute">bot · commented on line 22</span>
+                </div>
+                <div className="px-4 py-4 flex flex-col gap-3">
+                  <p className="flex items-center gap-3"><SeverityBadge severity="critical" /><span className="label">Security</span></p>
+                  <p className="leading-relaxed">User input is directly interpolated into the SQL query via an f-string, creating a SQL injection vulnerability.</p>
+                  <div>
+                    <Label className="text-mute block mb-2">Suggested fix</Label>
+                    <p className="text-sm leading-relaxed">
+                      Use parameterized queries, e.g.,{" "}
+                      <code className="font-mono text-xs bg-wash px-1 break-words">conn.execute('SELECT id, name FROM customers WHERE email = ?', (email,))</code>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </figure>
+          </div>
+
+          <div className="mt-16 flex flex-col sm:flex-row gap-6 sm:items-center justify-between border-t border-ink pt-8">
             <p className="text-2xl sm:text-3xl font-medium tracking-tight max-w-xl">Try it on your own code.</p>
             <ButtonLink to={signedIn ? "/app/review" : "/signup"}>Create a free account <span aria-hidden>→</span></ButtonLink>
           </div>

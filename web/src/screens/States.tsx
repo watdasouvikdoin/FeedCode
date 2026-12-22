@@ -33,7 +33,7 @@ function ReviewPage({ children }: { children: ReactNode }) {
   return (
     <App>
       <Page>
-        <PageTitle index="02 / New review" title={<>Paste code.<span className="text-mute"> Get line‑level comments.</span></>} />
+        <PageTitle title="New review" lede="Paste code, a diff or a GitHub pull request link. Comments come back on the lines they are about." />
         {children}
       </Page>
     </App>
@@ -110,7 +110,7 @@ export function StatesIndex() {
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 h-14 flex items-center"><Wordmark /></div>
       </header>
       <Page>
-        <PageTitle index="00 / States" title={<>Every screen,<span className="text-mute"> every state.</span></>} lede={`${STATES.length} states across 6 screens, rendered from fixture data. Each opens on its own page.`} />
+        <PageTitle title="Every screen and state" lede={`${STATES.length} states across 6 screens, rendered from fixture data. Each opens on its own page.`} />
         <div className="grid gap-12">
           {screens.map((screen) => (
             <section key={screen} className="grid md:grid-cols-[14rem_1fr] gap-4 border-t border-ink pt-4">
